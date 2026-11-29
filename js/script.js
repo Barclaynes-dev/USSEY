@@ -841,129 +841,231 @@ filterChips.forEach(chip => {
   const originalCards = Array.from(track.querySelectorAll('.t-card'));
   const CARD_COUNT = originalCards.length;
 
-  // 2. Clone cards for desktop marquee (2 sets of clones = 18 cards total)
+  // Desktop clones array kept for API compatibility (not used in new 2-up mode)
   const desktopClones = [];
-  [1, 2].forEach(() => {
-    originalCards.forEach(card => {
-      const clone = card.cloneNode(true);
-      clone.classList.add('t-card--desktop-clone');
-      clone.removeAttribute('data-reveal');
-      clone.style.opacity = '1';
-      clone.style.transform = 'none';
-      track.appendChild(clone);
-      desktopClones.push(clone);
-    });
-  });
 
-  // Ensure all cards are visible
+  // Ensure all original cards are visible
   originalCards.forEach(c => {
     c.style.opacity = '1';
     c.style.transform = 'none';
   });
 
   /* ──────────────────────────────────────────────────────────
-     DESKTOP MARQUEE CONTROLLER (Continuous Smooth Auto-Scroll)
+     DESKTOP 2-UP PAIRED SLIDE CONTROLLER
+     Shows 2 cards at a time. After 8 s both slide left and
+     the next pair appears. Arrows jump ±1 pair. Hover pauses.
      ────────────────────────────────────────────────────────── */
-  let marqueeSpeed = 0.8;
-  let scrollPos = 0;
-  let setWidth = 0;
-  let isHovered = false;
-  let isDragging = false;
-  let dragStartX = 0;
-  let dragScrollStart = 0;
-  let marqueeRafId = null;
-  let isMarqueeActive = false;
+  const DESKTOP_SLIDE_MS = 8000;
+  const DESKTOP_TRANS_MS = 600;
+  let desktopPairIdx = 0;        // which real pair is currently shown (0-based)
+  let desktopTimer = null;
+  let desktopSnapTimer = null;
+  let desktopPaused = false;
+  let desktopPausedRemaining = DESKTOP_SLIDE_MS;
+  let desktopTimerStart = null;
+  let isDesktopSlideActive = false;
+  let isDesktopTransitioning = false;
 
-  function measureSetWidth() {
-    if (originalCards.length > 1 && originalCards[1].offsetLeft > originalCards[0].offsetLeft) {
-      return (originalCards[1].offsetLeft - originalCards[0].offsetLeft) * originalCards.length;
+  let desktopPairsCount = Math.ceil(CARD_COUNT / 2); // number of real pairs
+
+  function desktopSetTransform(slot, animate) {
+    track.style.transition = animate ? `transform ${DESKTOP_TRANS_MS}ms cubic-bezier(.22,1,.36,1)` : 'none';
+    track.style.transform = `translateX(-${slot * 100}%)`;
+  }
+
+  function desktopNextPair() {
+    if (isDesktopTransitioning || desktopPairsCount < 2) return;
+    clearTimeout(desktopSnapTimer);
+
+    if (desktopPairIdx === desktopPairsCount - 1) {
+      // Infinite forward loop: slide into cloned Pair 0, then snap invisibly to slot 0
+      isDesktopTransitioning = true;
+      desktopSetTransform(desktopPairsCount, true);
+      desktopSnapTimer = setTimeout(() => {
+        desktopPairIdx = 0;
+        desktopSetTransform(0, false);
+        void track.offsetWidth;
+        isDesktopTransitioning = false;
+      }, DESKTOP_TRANS_MS + 20);
+    } else {
+      desktopPairIdx += 1;
+      desktopSetTransform(desktopPairIdx, true);
     }
-    return track.scrollWidth > 0 ? track.scrollWidth / 3 : 2184;
+  }
+
+  function desktopPrevPair() {
+    if (isDesktopTransitioning || desktopPairsCount < 2) return;
+    clearTimeout(desktopSnapTimer);
+
+    if (desktopPairIdx === 0) {
+      // Infinite backward loop: snap invisibly to cloned Pair 0, then slide back to last real pair
+      isDesktopTransitioning = true;
+      desktopSetTransform(desktopPairsCount, false);
+      void track.offsetWidth;
+      desktopPairIdx = desktopPairsCount - 1;
+      desktopSetTransform(desktopPairIdx, true);
+      desktopSnapTimer = setTimeout(() => {
+        isDesktopTransitioning = false;
+      }, DESKTOP_TRANS_MS + 20);
+    } else {
+      desktopPairIdx -= 1;
+      desktopSetTransform(desktopPairIdx, true);
+    }
+  }
+
+  function desktopStartTimer(remaining) {
+    clearTimeout(desktopTimer);
+    const ms = remaining != null ? remaining : DESKTOP_SLIDE_MS;
+    desktopPausedRemaining = ms;
+    desktopTimerStart = performance.now();
+    desktopTimer = setTimeout(() => {
+      if (!isDesktopSlideActive) return;
+      desktopNextPair();
+      desktopStartTimer(DESKTOP_SLIDE_MS);
+    }, ms);
+  }
+
+  function desktopPause() {
+    if (desktopPaused || !isDesktopSlideActive) return;
+    desktopPaused = true;
+    const elapsed = desktopTimerStart ? performance.now() - desktopTimerStart : 0;
+    desktopPausedRemaining = Math.max(0, desktopPausedRemaining - elapsed);
+    clearTimeout(desktopTimer);
+  }
+
+  function desktopResume() {
+    if (!desktopPaused || !isDesktopSlideActive) return;
+    desktopPaused = false;
+    desktopStartTimer(desktopPausedRemaining);
   }
 
   function startDesktopMarquee() {
-    if (isMarqueeActive) return;
-    isMarqueeActive = true;
+    if (isDesktopSlideActive) return;
+    isDesktopSlideActive = true;
 
-    // Show desktop clones
-    desktopClones.forEach(c => { c.style.display = ''; c.style.flex = ''; c.style.width = ''; c.style.margin = ''; });
-    originalCards.forEach(c => { c.style.display = ''; c.style.flex = ''; c.style.width = ''; c.style.margin = ''; });
+    // Hide desktop clones (none in new mode)
+    desktopClones.forEach(c => { c.style.display = 'none'; });
 
-    track.style.display = 'flex';
-    track.style.width = '100%';
-    track.style.transform = 'none';
-    track.style.transition = 'none';
-    track.style.overflowX = 'scroll';
-    track.style.overflowY = 'hidden';
-
-    // Hide mobile progress bar on desktop
+    // Hide mobile progress bar
     if (progWrap) {
       progWrap.style.display = 'none';
       progWrap.setAttribute('aria-hidden', 'true');
     }
 
-    requestAnimationFrame(() => {
-      setWidth = measureSetWidth();
-      if (setWidth > 0) {
-        scrollPos = setWidth;
-        track.scrollLeft = setWidth;
-      }
-    });
-
-    function marqueeLoop() {
-      if (!isMarqueeActive) return;
-
-      if (setWidth === 0) {
-        setWidth = measureSetWidth();
-      }
-
-      if (setWidth > 0) {
-        if (!isHovered && !isDragging) {
-          scrollPos += marqueeSpeed;
-          if (scrollPos >= setWidth * 2) scrollPos -= setWidth;
-          else if (scrollPos <= 0) scrollPos += setWidth;
-          track.scrollLeft = scrollPos;
-        } else {
-          scrollPos = track.scrollLeft;
-          if (scrollPos >= setWidth * 2) {
-            scrollPos -= setWidth;
-            track.scrollLeft = scrollPos;
-          } else if (scrollPos <= 0) {
-            scrollPos += setWidth;
-            track.scrollLeft = scrollPos;
-          }
-        }
-      }
-
-      marqueeRafId = requestAnimationFrame(marqueeLoop);
+    // Remove any leftover mobile loop-clone
+    const loopCloneEl = track.querySelector('[aria-hidden="true"].t-card');
+    if (loopCloneEl && !originalCards.includes(loopCloneEl)) {
+      loopCloneEl.remove();
     }
 
-    cancelAnimationFrame(marqueeRafId);
-    marqueeRafId = requestAnimationFrame(marqueeLoop);
+    // Reset card styles
+    originalCards.forEach(c => {
+      c.style.display = '';
+      c.style.flex = '';
+      c.style.width = '';
+      c.style.margin = '';
+      c.style.opacity = '1';
+      c.style.transform = 'none';
+      c.style.pointerEvents = 'auto';
+      c.style.position = '';
+      c.style.inset = '';
+      c.style.transition = '';
+    });
+
+    // ── Group cards into .t-pair wrappers ──
+    // First, remove any old clone & unwrap any existing .t-pair
+    track.querySelectorAll('.t-pair--clone').forEach(c => c.remove());
+    track.querySelectorAll('.t-pair').forEach(pair => {
+      while (pair.firstChild) track.insertBefore(pair.firstChild, pair);
+      pair.remove();
+    });
+
+    // Now group every 2 cards into a .t-pair
+    const cardsInTrack = Array.from(track.querySelectorAll('.t-card'));
+    for (let i = 0; i < cardsInTrack.length; i += 2) {
+      const pair = document.createElement('div');
+      pair.className = 't-pair';
+      pair.style.flex = '0 0 100%';
+      pair.style.minWidth = '100%';
+      track.insertBefore(pair, cardsInTrack[i]);
+      pair.appendChild(cardsInTrack[i]);
+      if (cardsInTrack[i + 1]) pair.appendChild(cardsInTrack[i + 1]);
+    }
+
+    const pairsInDOM = track.querySelectorAll('.t-pair');
+    const totalPairs = pairsInDOM.length;
+
+    // Append clone of first pair for seamless infinite loop
+    if (totalPairs > 1) {
+      const firstPairClone = pairsInDOM[0].cloneNode(true);
+      firstPairClone.classList.add('t-pair--clone');
+      firstPairClone.setAttribute('aria-hidden', 'true');
+      track.appendChild(firstPairClone);
+    }
+
+    // Track layout: 100% of wrap; each .t-pair is flex: 0 0 100% so translateX(-pairIdx * 100%) aligns exactly
+    track.style.display = 'flex';
+    track.style.flexWrap = 'nowrap';
+    track.style.width = '100%';
+    track.style.overflow = 'visible';
+    track.style.overflowX = 'visible';
+    track.style.overflowY = 'visible';
+    track.style.cursor = 'default';
+    track.style.gap = '0';
+    track.style.scrollbarWidth = 'none';
+
+    // Update PAIRS count (real pairs only) for navigation
+    desktopPairsCount = totalPairs;
+    desktopPairIdx = 0;
+    isDesktopTransitioning = false;
+
+    // Reset to first pair instantly
+    desktopSetTransform(0, false);
+    desktopStartTimer(DESKTOP_SLIDE_MS);
+
+    // Hover pause on the whole track-wrap
+    const wrap = track.closest('.t-track-wrap') || track.parentElement;
+    wrap.addEventListener('mouseenter', desktopPauseHandler);
+    wrap.addEventListener('mouseleave', desktopResumeHandler);
   }
+
+  function desktopPauseHandler() { if (!isMobile()) desktopPause(); }
+  function desktopResumeHandler() { if (!isMobile()) desktopResume(); }
 
   function stopDesktopMarquee() {
-    isMarqueeActive = false;
-    cancelAnimationFrame(marqueeRafId);
-  }
+    if (!isDesktopSlideActive) return;
+    isDesktopSlideActive = false;
+    clearTimeout(desktopTimer);
+    clearTimeout(desktopSnapTimer);
+    isDesktopTransitioning = false;
 
-  // Desktop drag listeners
-  track.addEventListener('mousedown', e => {
-    if (isMobile()) return;
-    isDragging = true;
-    dragStartX = e.pageX - track.offsetLeft;
-    dragScrollStart = track.scrollLeft;
-  });
-  window.addEventListener('mouseup', () => { isDragging = false; });
-  track.addEventListener('mouseenter', () => { if (!isMobile()) isHovered = true; });
-  track.addEventListener('mouseleave', () => { if (!isMobile()) { isHovered = false; isDragging = false; } });
-  track.addEventListener('mousemove', e => {
-    if (isMobile() || !isDragging) return;
-    e.preventDefault();
-    const x = e.pageX - track.offsetLeft;
-    track.scrollLeft = dragScrollStart - (x - dragStartX) * 1.8;
-    scrollPos = track.scrollLeft;
-  });
+    const wrap = track.closest('.t-track-wrap') || track.parentElement;
+    wrap.removeEventListener('mouseenter', desktopPauseHandler);
+    wrap.removeEventListener('mouseleave', desktopResumeHandler);
+
+    // Remove clone & unwrap .t-pair containers so cards are direct children of .t-track again
+    track.querySelectorAll('.t-pair--clone').forEach(c => c.remove());
+    track.querySelectorAll('.t-pair').forEach(pair => {
+      while (pair.firstChild) track.insertBefore(pair.firstChild, pair);
+      pair.remove();
+    });
+
+    // Reset track styles so mobile mode can take over cleanly
+    track.style.transform = '';
+    track.style.transition = '';
+    track.style.width = '';
+    track.style.overflow = '';
+    track.style.overflowX = '';
+    track.style.overflowY = '';
+    track.style.flexWrap = '';
+    track.style.gap = '';
+    track.style.scrollbarWidth = '';
+
+    originalCards.forEach(c => {
+      c.style.flex = '';
+      c.style.width = '';
+    });
+  }
 
   /* ──────────────────────────────────────────────────────────
      MOBILE SLIDESHOW CONTROLLER (Autoplay, Progress Bars, Loop)
@@ -1236,13 +1338,9 @@ filterChips.forEach(chip => {
       if (isMobile()) {
         jumpToMobileCard(curIdx - 1);
       } else {
-        // Desktop smooth scroll backwards by one card width
-        isHovered = true;
-        track.scrollBy({ left: -364, behavior: 'smooth' });
-        setTimeout(() => {
-          scrollPos = track.scrollLeft;
-          isHovered = false;
-        }, 500);
+        // Desktop: jump to previous pair infinitely
+        desktopPrevPair();
+        desktopStartTimer(DESKTOP_SLIDE_MS);
       }
     });
   }
@@ -1253,13 +1351,9 @@ filterChips.forEach(chip => {
       if (isMobile()) {
         jumpToMobileCard(curIdx + 1);
       } else {
-        // Desktop smooth scroll forwards by one card width
-        isHovered = true;
-        track.scrollBy({ left: 364, behavior: 'smooth' });
-        setTimeout(() => {
-          scrollPos = track.scrollLeft;
-          isHovered = false;
-        }, 500);
+        // Desktop: jump to next pair infinitely
+        desktopNextPair();
+        desktopStartTimer(DESKTOP_SLIDE_MS);
       }
     });
   }
@@ -1666,4 +1760,118 @@ filterChips.forEach(chip => {
   }
 
   updateFooterLayout(mql);
+})();
+
+/* ============================================================
+   Interactive Services Accordion & Staggered Word Fade
+============================================================ */
+(function initServicesAccordion() {
+  const rows = document.querySelectorAll('.services__row');
+  if (!rows.length) return;
+
+  const BASE_DELAY = 160; // ms before the first word starts fading in
+  const WORD_STAGGER = 42; // ms between each word's fade-in start
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let activeRow = null;
+
+  // Pre-build word spans for each row so CSS transitions handle both
+  // staggered fade-in on hover and clean simultaneous fade-out on leave.
+  rows.forEach(row => {
+    const descEl = row.querySelector('.services__desc');
+    if (!descEl) return;
+
+      const fullText = (descEl.getAttribute('data-text') || descEl.dataset.text || '').trim();
+      if (!fullText) return;
+
+      const words = fullText.split(/\s+/);
+      const frag = document.createDocumentFragment();
+
+      words.forEach((word, index) => {
+        const span = document.createElement('span');
+        span.className = 'services__word';
+        span.textContent = word;
+        if (!prefersReduced.matches) {
+          span.style.setProperty('--word-delay', `${BASE_DELAY + index * WORD_STAGGER}ms`);
+        }
+        frag.appendChild(span);
+      });
+
+      descEl.textContent = '';
+    descEl.appendChild(frag);
+  });
+
+  function activateRow(row) {
+    if (activeRow === row) return;
+
+    if (activeRow) {
+      deactivateRow(activeRow);
+    }
+
+    activeRow = row;
+    row.classList.add('is-active');
+    row.setAttribute('aria-expanded', 'true');
+  }
+
+  function deactivateRow(row) {
+    if (!row) return;
+    row.classList.remove('is-active');
+    row.setAttribute('aria-expanded', 'false');
+
+    if (activeRow === row) {
+      activeRow = null;
+    }
+  }
+
+  rows.forEach(row => {
+    // Pointer / Mouse events
+    row.addEventListener('mouseenter', () => {
+      activateRow(row);
+    });
+
+    row.addEventListener('mouseleave', () => {
+      deactivateRow(row);
+    });
+
+    // Keyboard focus (Tab) without triggering on mouse click
+    row.addEventListener('focus', () => {
+      if (row.matches(':focus-visible')) {
+        activateRow(row);
+      }
+    });
+
+    row.addEventListener('blur', () => {
+      deactivateRow(row);
+    });
+
+    // Keyboard navigation (Enter or Space)
+    row.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (row.classList.contains('is-active')) {
+          deactivateRow(row);
+        } else {
+          activateRow(row);
+        }
+      }
+    });
+
+    // Tap to toggle on touch devices
+    row.addEventListener('click', () => {
+      if (window.matchMedia('(hover: none)').matches) {
+        if (row.classList.contains('is-active')) {
+          deactivateRow(row);
+        } else {
+          activateRow(row);
+        }
+      }
+    });
+  });
+
+  // Tap outside to close on mobile
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.services__row') && activeRow) {
+      deactivateRow(activeRow);
+    }
+  });
 })();
