@@ -523,20 +523,21 @@ const BREAKPOINT_DESKTOP = 1024;
 const HOME_GALLERY = {
   mobile: { columns: 2, limit: 4 },
   tablet: { columns: 2, limit: 4 },
-  desktop: { columns: 3, limit: 5 }
+  desktop: { columns: 3, limit: 6 }
 };
 
-// 5 chosen item IDs in fixed order (NO shuffle).
-// The first 4 are also the tablet & mobile set.
-//   1. proj-01: 'Arches Built for the Littles' (Brand Identity, Arches)  - ratio: 1.25 (800x1000)
-//   2. proj-06: 'OLBR Buffalo Chicken Wings' (Food & Dining, OLBR)      - ratio: 1.776 (800x1421)
-//   3. proj-08: 'OLBR Pocket Pizza Campaign' (Packaging, OLBR)          - ratio: 1.7775 (800x1422)
-//   4. proj-05: 'Arches Happy Independence Day' (Flyer & Print, Arches) - ratio: 1.25 (900x1125)
-//   5. proj-11: 'Arches Gather the Squad' (Social Media, Arches)        - ratio: 1.25 (800x1000)
+// 6 chosen item IDs in fixed order (NO shuffle).
+// Ordered [Tall, Short, Tall, Tall, Short, Short] so the 3-column desktop
+// masonry forms a balanced rectangle (each column = 1 tall 9:16 + 1 short 4:5):
+//   Col 1: proj-06 (9:16) + proj-05 (4:5)
+//   Col 2: proj-01 (4:5)  + proj-10 (9:16)
+//   Col 3: proj-08 (9:16) + proj-11 (4:5)
+// The first 4 are also the tablet & mobile 2x2 set.
 const HOME_FEATURED_IDS = [
-  'proj-01',
   'proj-06',
+  'proj-01',
   'proj-08',
+  'proj-10',
   'proj-05',
   'proj-11'
 ];
@@ -1572,7 +1573,9 @@ filterChips.forEach(chip => {
       });
     }
 
-    const firstWordDelay = hasEyebrow ? EYEBROW_LEAD_TIME : 0;
+    const footerNav = headingEl.closest('.footer__nav');
+    const navIndex = footerNav ? Array.from(footerNav.querySelectorAll('a')).indexOf(headingEl) : -1;
+    const firstWordDelay = (hasEyebrow ? EYEBROW_LEAD_TIME : 0) + (navIndex > 0 ? navIndex * 65 : 0);
     const staggerStep = wordCount > 1 ? Math.min(STAGGER_STEP_DEFAULT, STAGGER_MAX / (wordCount - 1)) : 0;
 
     // Words animation
@@ -1763,41 +1766,77 @@ filterChips.forEach(chip => {
 })();
 
 /* ============================================================
-   Interactive Services Accordion & Staggered Word Fade
+   Interactive Services Accordion & Letter-by-Letter Fade Swap
 ============================================================ */
 (function initServicesAccordion() {
   const rows = document.querySelectorAll('.services__row');
   if (!rows.length) return;
 
-  const BASE_DELAY = 160; // ms before the first word starts fading in
-  const WORD_STAGGER = 42; // ms between each word's fade-in start
+  const BASE_DELAY = 260; // ms before the description words start fading in
+  const WORD_STAGGER = 38; // ms between each description word
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let activeRow = null;
 
-  // Pre-build word spans for each row so CSS transitions handle both
-  // staggered fade-in on hover and clean simultaneous fade-out on leave.
+  // Build dual-layer letter spans for each service name (white at rest on right,
+  // dark on active at left) + word spans for the description.
   rows.forEach(row => {
+    const contentEl = row.querySelector('.services__row-content');
+    const nameEl = row.querySelector('.services__name');
+    if (contentEl && nameEl) {
+      const title = nameEl.textContent.trim();
+      nameEl.classList.add('services__name--rest');
+      nameEl.textContent = '';
+
+      const activeClone = document.createElement('span');
+      activeClone.className = 'services__name services__name--active';
+      activeClone.setAttribute('aria-hidden', 'true');
+
+      Array.from(title).forEach((ch, idx) => {
+        const restChar = document.createElement('span');
+        restChar.className = 'services__char';
+        restChar.textContent = ch === ' ' ? '\u00A0' : ch;
+
+        const activeChar = document.createElement('span');
+        activeChar.className = 'services__char';
+        activeChar.textContent = ch === ' ' ? '\u00A0' : ch;
+
+        if (!prefersReduced.matches) {
+          // Slow gentle start (~70ms), then fast letter-by-letter fade out
+          restChar.style.setProperty('--char-out-delay', `${70 + idx * 26}ms`);
+          restChar.style.setProperty('--char-in-delay', `${80 + idx * 24}ms`);
+          // Dark letters fade in letter-by-letter on the left as white clears
+          activeChar.style.setProperty('--char-active-in-delay', `${180 + idx * 28}ms`);
+          activeChar.style.setProperty('--char-active-out-delay', `${idx * 18}ms`);
+        }
+
+        nameEl.appendChild(restChar);
+        activeClone.appendChild(activeChar);
+      });
+
+      contentEl.insertBefore(activeClone, nameEl);
+    }
+
     const descEl = row.querySelector('.services__desc');
     if (!descEl) return;
 
-      const fullText = (descEl.getAttribute('data-text') || descEl.dataset.text || '').trim();
-      if (!fullText) return;
+    const fullText = (descEl.getAttribute('data-text') || descEl.dataset.text || '').trim();
+    if (!fullText) return;
 
-      const words = fullText.split(/\s+/);
-      const frag = document.createDocumentFragment();
+    const words = fullText.split(/\s+/);
+    const frag = document.createDocumentFragment();
 
-      words.forEach((word, index) => {
-        const span = document.createElement('span');
-        span.className = 'services__word';
-        span.textContent = word;
-        if (!prefersReduced.matches) {
-          span.style.setProperty('--word-delay', `${BASE_DELAY + index * WORD_STAGGER}ms`);
-        }
-        frag.appendChild(span);
-      });
+    words.forEach((word, index) => {
+      const span = document.createElement('span');
+      span.className = 'services__word';
+      span.textContent = word;
+      if (!prefersReduced.matches) {
+        span.style.setProperty('--word-delay', `${BASE_DELAY + index * WORD_STAGGER}ms`);
+      }
+      frag.appendChild(span);
+    });
 
-      descEl.textContent = '';
+    descEl.textContent = '';
     descEl.appendChild(frag);
   });
 
