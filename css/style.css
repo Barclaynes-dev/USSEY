@@ -110,13 +110,13 @@
    USSEY — tokens
 ============================================================ */
 :root {
-  --bg: #17161b;
-  --bg-alt: #1e1d24;
-  --bg-raised: #232229;
+  --bg: #1c1c1c;
+  --bg-alt: #232323;
+  --bg-raised: #262626;
   --ink: #f4f2ec;
-  --ink-dim: #a6a4ab;
-  --line: #33323b;
-  --grid-line: rgba(244, 242, 236, 0.22);
+  --ink-dim: #a6a4a6;
+  --line: #333333;
+  --grid-line: rgba(255, 255, 255, 0.016);
 
   --amber: #f2a93b;
   --coral: #e2542d;
@@ -139,7 +139,7 @@ html[data-theme="light"] {
   --ink: #1a1912;
   --ink-dim: #6b685f;
   --line: #dcd6c7;
-  --grid-line: rgba(26, 25, 18, 0.18);
+  --grid-line: rgba(26, 25, 18, 0.045);
   --scrollbar-thumb: var(--sky);
 }
 
@@ -212,7 +212,11 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: clamp(72px, 10vw, 130px) clamp(72px, 10vw, 130px);
   color: var(--ink);
   font-family: var(--font-body);
   font-weight: 300;
@@ -786,7 +790,7 @@ html[data-theme="light"] .icon-moon {
   padding-top: 7rem;
   padding-bottom: 4rem;
   overflow: hidden;
-  background: var(--bg);
+  background: transparent;
 }
 
 /* ── Headline block ────────────────────────────────────── */
@@ -1062,17 +1066,17 @@ html[data-theme="light"] .logo-wm:hover {
    Services — Interactive Accordion List (Matching Reference)
 ============================================================ */
 :root {
-  --services-bg: var(--bg, #17161b);
+  --services-bg: var(--bg, #1c1c1c);
   --services-text: #ffffff;
   --services-accent: var(--sky, #3fa9dc);
-  --services-accent-text: #17161b;
+  --services-accent-text: #1c1c1c;
   --services-divider: rgba(255, 255, 255, 0.22);
   --services-split: clamp(280px, 44vw, 540px);
 }
 
 .services {
   position: relative;
-  background: var(--services-bg);
+  background: transparent;
   padding: clamp(3.5rem, 6vw, 5.5rem) 6vw;
 }
 
@@ -2320,7 +2324,7 @@ html[data-theme="light"] .work__title {
    Mission
 ============================================================ */
 .mission {
-  background: var(--bg);
+  background: transparent;
   text-align: center;
   padding: 2.5rem 2rem 8rem;
   display: flex;
@@ -2533,13 +2537,15 @@ html[data-theme="light"] .work__title {
 }
 
 .t-card__stars {
-  color: var(--amber);
+  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--sky);
   letter-spacing: 2px;
-  font-size: .9rem;
+  font-size: .95rem;
   margin-bottom: 1.1rem;
 }
 
 .t-card p {
+  font-variant-ligatures: none;
   font-size: 1.05rem;
   color: var(--ink);
   font-family: var(--font-body);
@@ -2837,8 +2843,12 @@ html[data-theme="light"] .cta h2 u {
   width: 100%;
   height: clamp(120px, 22vw, 270px);
   overflow: hidden;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
   position: relative;
+}
+
+html[data-theme="light"] .footer__banner {
+  border-bottom-color: rgba(26, 25, 18, 0.25);
 }
 
 .footer__banner-img {
@@ -2859,7 +2869,7 @@ html[data-theme="light"] .footer__logo-img--dark {
   display: none;
 }
 
-/* Main footer body */
+/* Main footer body — solid background without grid lines */
 .footer__body {
   background: var(--bg);
   padding: clamp(3rem, 5vw, 4.5rem) 8vw 2.2rem;
