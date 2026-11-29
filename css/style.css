@@ -1263,7 +1263,6 @@ html[data-theme="light"] .logo-wm:hover {
     max-height: 0;
     overflow: hidden;
     opacity: 0;
-    transition: max-height 0.35s ease, opacity 0.25s ease;
     transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
   }
 
@@ -1274,27 +1273,24 @@ html[data-theme="light"] .logo-wm:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .services__name,
   .services__bg,
   .services__row,
-  .services__hairline {
-
-    .services__hairline,
-    .services__word {
-      transition: none !important;
-      transition-delay: 0ms !important;
-    }
-
-    .services__name {
-      transform: none !important;
-    }
-
-    /* Show bg without animation */
-    .services__row.is-active .services__bg {
-      clip-path: inset(0 0% 0 0) !important;
-    }
+  .services__hairline,
+  .services__word {
+    transition: none !important;
+    transition-delay: 0ms !important;
   }
+
+  .services__name {
+    transform: none !important;
+  }
+
+  /* Show bg without animation */
+  .services__row.is-active .services__bg {
+    clip-path: inset(0 0% 0 0) !important;
+  }
+}
 
   /* ============================================================
    How We Work — Vertical Timeline
