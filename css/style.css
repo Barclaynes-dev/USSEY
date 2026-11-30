@@ -1070,7 +1070,7 @@ html[data-theme="light"] .logo-wm:hover {
   --services-text: #ffffff;
   --services-accent: var(--sky, #3fa9dc);
   --services-accent-text: #1c1c1c;
-  --services-divider: rgba(255, 255, 255, 0.22);
+  --services-divider: rgba(255, 255, 255, 0.48);
   --services-split: clamp(280px, 44vw, 540px);
 }
 
@@ -1129,10 +1129,39 @@ html[data-theme="light"] .logo-wm:hover {
   user-select: none;
   background: transparent;
   /* Fixed row height — never expands or pushes other rows down */
-  padding: clamp(0.75rem, 1.4vw, 1.25rem) 0;
+  padding: clamp(0.85rem, 1.5vw, 1.35rem) 0;
 }
 
-/* Hairline divider — right column only, always visible (even on active row) */
+/* Visible 1px blue top line above the blue bar on hover (separated by 4px gap) */
+.services__row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--services-accent);
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 40%, #000 60%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, transparent 40%, #000 60%, #000 100%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-position: 0% 0;
+  mask-position: 0% 0;
+  transition: opacity 2s cubic-bezier(0.4, 0, 0.2, 1),
+    -webkit-mask-position 2s cubic-bezier(0.4, 0, 0.2, 1),
+    mask-position 2s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.services__row.is-active::before {
+  opacity: 1;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+}
+
+/* Hairline divider — right column only, fades out smoothly when the next row is active */
 .services__hairline {
   position: absolute;
   bottom: 0;
@@ -1140,24 +1169,42 @@ html[data-theme="light"] .logo-wm:hover {
   right: 0;
   height: 1px;
   background-color: var(--services-divider);
+  transition: opacity 2s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
   z-index: 2;
 }
 
-/* ── Accent background — pure slow-start fade, no size/position shift ── */
+.services__row:has(+ .services__row.is-active) .services__hairline {
+  opacity: 0;
+}
+
+/* ── Accent background — gradient fade-in sweeping from right → left, inset 5px top/bottom ── */
 .services__bg {
   position: absolute;
-  inset: 0;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  right: 0;
   background-color: var(--services-accent);
   opacity: 0;
-  /* Slow start on hover, then accelerates smoothly */
-  transition: opacity 0.65s cubic-bezier(0.55, 0.05, 0.25, 1);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 40%, #000 60%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, transparent 40%, #000 60%, #000 100%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-position: 0% 0;
+  mask-position: 0% 0;
+  /* 2-second smooth intro & 2-second smooth outro */
+  transition: opacity 2s cubic-bezier(0.4, 0, 0.2, 1),
+    -webkit-mask-position 2s cubic-bezier(0.4, 0, 0.2, 1),
+    mask-position 2s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
   z-index: 0;
 }
 
 .services__row.is-active .services__bg {
   opacity: 1;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
 }
 
 .services__row-content {
@@ -1189,12 +1236,14 @@ html[data-theme="light"] .logo-wm:hover {
 .services__name--rest .services__char {
   display: inline-block;
   opacity: 1;
-  transition: opacity 0.22s ease;
+  transform: translateX(0);
+  transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.25, 1, 0.5, 1);
   transition-delay: var(--char-in-delay, 0ms);
 }
 
 .services__row.is-active .services__name--rest .services__char {
   opacity: 0;
+  transform: translateX(-22px);
   transition-delay: var(--char-out-delay, 0ms);
 }
 
@@ -1211,12 +1260,14 @@ html[data-theme="light"] .logo-wm:hover {
 .services__name--active .services__char {
   display: inline-block;
   opacity: 0;
-  transition: opacity 0.24s ease;
+  transform: translateX(22px);
+  transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.25, 1, 0.5, 1);
   transition-delay: var(--char-active-out-delay, 0ms);
 }
 
 .services__row.is-active .services__name--active .services__char {
   opacity: 1;
+  transform: translateX(0);
   transition-delay: var(--char-active-in-delay, 0ms);
 }
 
@@ -1245,7 +1296,7 @@ html[data-theme="light"] .logo-wm:hover {
 .services__word {
   display: inline;
   opacity: 0;
-  transition: opacity 0.42s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: opacity 0.9s cubic-bezier(0.25, 1, 0.5, 1);
   transition-delay: 0ms;
 }
 
@@ -1321,6 +1372,7 @@ html[data-theme="light"] .logo-wm:hover {
 
   .services__name--rest .services__char {
     opacity: 1 !important;
+    transform: none !important;
   }
 
   .services__row.is-active .services__name--rest {
@@ -1354,6 +1406,10 @@ html[data-theme="light"] .logo-wm:hover {
   .services__word {
     transition: none !important;
     transition-delay: 0ms !important;
+  }
+
+  .services__char {
+    transform: none !important;
   }
 
   .services__row.is-active .services__bg {
