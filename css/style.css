@@ -110,7 +110,7 @@
    USSEY — tokens
 ============================================================ */
 :root {
-  --bg: #1c1c1c;
+  --bg: #242424;
   --bg-alt: #232323;
   --bg-raised: #262626;
   --ink: #f4f2ec;
@@ -1031,11 +1031,7 @@ section.clients,
   align-items: center;
   width: max-content;
   will-change: transform;
-  animation: scrollRight 30s linear infinite;
-}
-
-.marquee--logos .marquee__track:hover {
-  animation-play-state: paused;
+  animation: scrollLeft 30s linear infinite;
 }
 
 .logo-wm {
@@ -1070,7 +1066,7 @@ html[data-theme="light"] .logo-wm:hover {
   --services-text: #ffffff;
   --services-accent: var(--sky, #3fa9dc);
   --services-accent-text: #1c1c1c;
-  --services-divider: rgba(255, 255, 255, 0.22);
+  --services-divider: rgba(255, 255, 255, 0.48);
   --services-split: clamp(280px, 44vw, 540px);
 }
 
@@ -1129,10 +1125,39 @@ html[data-theme="light"] .logo-wm:hover {
   user-select: none;
   background: transparent;
   /* Fixed row height — never expands or pushes other rows down */
-  padding: clamp(0.75rem, 1.4vw, 1.25rem) 0;
+  padding: clamp(0.85rem, 1.5vw, 1.35rem) 0;
 }
 
-/* Hairline divider — right column only, always visible (even on active row) */
+/* Visible 1px blue top line above the blue bar on hover (separated by 4px gap) */
+.services__row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--services-accent);
+  opacity: 0;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 40%, #000 60%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, transparent 40%, #000 60%, #000 100%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-position: 0% 0;
+  mask-position: 0% 0;
+  transition: opacity 2s cubic-bezier(0.4, 0, 0.2, 1),
+    -webkit-mask-position 2s cubic-bezier(0.4, 0, 0.2, 1),
+    mask-position 2s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.services__row.is-active::before {
+  opacity: 1;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+}
+
+/* Hairline divider — right column only, fades out smoothly when the next row is active */
 .services__hairline {
   position: absolute;
   bottom: 0;
@@ -1140,24 +1165,42 @@ html[data-theme="light"] .logo-wm:hover {
   right: 0;
   height: 1px;
   background-color: var(--services-divider);
+  transition: opacity 2s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
   z-index: 2;
 }
 
-/* ── Accent background — pure slow-start fade, no size/position shift ── */
+.services__row:has(+ .services__row.is-active) .services__hairline {
+  opacity: 0;
+}
+
+/* ── Accent background — gradient fade-in sweeping from right → left, inset 5px top/bottom ── */
 .services__bg {
   position: absolute;
-  inset: 0;
+  top: 5px;
+  bottom: 5px;
+  left: 0;
+  right: 0;
   background-color: var(--services-accent);
   opacity: 0;
-  /* Slow start on hover, then accelerates smoothly */
-  transition: opacity 0.65s cubic-bezier(0.55, 0.05, 0.25, 1);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, transparent 40%, #000 60%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, transparent 40%, #000 60%, #000 100%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-position: 0% 0;
+  mask-position: 0% 0;
+  /* 2-second smooth intro & 2-second smooth outro */
+  transition: opacity 2s cubic-bezier(0.4, 0, 0.2, 1),
+    -webkit-mask-position 2s cubic-bezier(0.4, 0, 0.2, 1),
+    mask-position 2s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
   z-index: 0;
 }
 
 .services__row.is-active .services__bg {
   opacity: 1;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
 }
 
 .services__row-content {
@@ -1189,12 +1232,14 @@ html[data-theme="light"] .logo-wm:hover {
 .services__name--rest .services__char {
   display: inline-block;
   opacity: 1;
-  transition: opacity 0.22s ease;
+  transform: translateX(0);
+  transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.25, 1, 0.5, 1);
   transition-delay: var(--char-in-delay, 0ms);
 }
 
 .services__row.is-active .services__name--rest .services__char {
   opacity: 0;
+  transform: translateX(-22px);
   transition-delay: var(--char-out-delay, 0ms);
 }
 
@@ -1211,12 +1256,14 @@ html[data-theme="light"] .logo-wm:hover {
 .services__name--active .services__char {
   display: inline-block;
   opacity: 0;
-  transition: opacity 0.24s ease;
+  transform: translateX(22px);
+  transition: opacity 0.65s ease, transform 0.75s cubic-bezier(0.25, 1, 0.5, 1);
   transition-delay: var(--char-active-out-delay, 0ms);
 }
 
 .services__row.is-active .services__name--active .services__char {
   opacity: 1;
+  transform: translateX(0);
   transition-delay: var(--char-active-in-delay, 0ms);
 }
 
@@ -1245,7 +1292,7 @@ html[data-theme="light"] .logo-wm:hover {
 .services__word {
   display: inline;
   opacity: 0;
-  transition: opacity 0.42s cubic-bezier(0.25, 1, 0.5, 1);
+  transition: opacity 0.9s cubic-bezier(0.25, 1, 0.5, 1);
   transition-delay: 0ms;
 }
 
@@ -1321,6 +1368,7 @@ html[data-theme="light"] .logo-wm:hover {
 
   .services__name--rest .services__char {
     opacity: 1 !important;
+    transform: none !important;
   }
 
   .services__row.is-active .services__name--rest {
@@ -1354,6 +1402,10 @@ html[data-theme="light"] .logo-wm:hover {
   .services__word {
     transition: none !important;
     transition-delay: 0ms !important;
+  }
+
+  .services__char {
+    transform: none !important;
   }
 
   .services__row.is-active .services__bg {
@@ -2618,7 +2670,7 @@ html[data-theme="light"] .cta h2 u {
   background: transparent;
   color: var(--ink);
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
   padding: .8rem 0;
   resize: none;
   transition: border-color .3s;
@@ -2655,8 +2707,9 @@ html[data-theme="light"] .cta h2 u {
 }
 
 .cta__send:hover {
+  background: var(--sky);
   border-color: var(--sky);
-  color: var(--sky);
+  color: #000;
 }
 
 .cta__policy {
@@ -3685,7 +3738,7 @@ html.js-reveal [data-reveal="eyebrow"].is-revealed {
   }
 
   .marquee--logos .marquee__track {
-    animation: scrollRight 22s linear infinite;
+    animation: scrollLeft 22s linear infinite;
     display: flex;
     width: max-content;
   }
@@ -3892,4 +3945,274 @@ html.js-reveal [data-reveal="eyebrow"].is-revealed {
   .mod-card:hover .mod-card__icon svg {
     stroke: currentColor;
   }
+}
+
+
+/* ============================================================
+   HERO — Desktop staggered headline  (≥ 1024 px only)
+   ============================================================ */
+@media (min-width: 1024px) {
+
+  /* ── Hero alignment on desktop ── */
+  .hero {
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 11.5vw 0 4rem 0;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  /* Widen the hero head to full viewport width */
+  .hero__head {
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  /* Hide the mobile headline, eyebrow, and CTA button */
+  .hero__headline {
+    display: none;
+  }
+
+  .hero__eyebrow {
+    display: none;
+  }
+
+  .hero__actions {
+    display: none;
+  }
+
+  /* ── Wrapper that holds both side-para and the three lines ── */
+  .hero__hl-wrap {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-top: 0;
+  }
+
+  /* ── Each headline line ── */
+  .hero__hl-line {
+    display: block;
+    width: 100%;
+    line-height: 1.22;
+  }
+
+  .hero__hl-line > span {
+    display: inline-block;
+    font-family: 'Trap', sans-serif;
+    font-weight: 900;
+    font-size: 7.75vw;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    color: #F2F2F2;
+    white-space: nowrap;
+  }
+
+  /* Stagger: each line indented at exact vw */
+  .hero__hl-line--1 > span {
+    margin-left: 23.1vw;
+  }
+
+  .hero__hl-line--2 > span {
+    margin-left: 46.6vw;
+  }
+
+  .hero__hl-line--3 > span {
+    margin-left: 35.9vw;
+  }
+
+  /* ── ™ mark ── */
+  .hero__tm {
+    font-family: 'Trap', sans-serif;
+    font-weight: 900;
+    font-size: 0.36em;
+    color: #12A8E8;
+    position: relative;
+    top: -1.27em;
+    vertical-align: baseline;
+    margin-left: 1.9vw;
+  }
+
+  /* ── Cyan side paragraph ── */
+  .hero__sidepara {
+    position: absolute;
+    left: 11.6vw;
+    top: 11.4vw;
+    width: max-content;
+    white-space: nowrap;
+    font-family: 'Trap', sans-serif;
+    font-weight: 500;
+    font-size: 1.39vw;
+    line-height: 1.99vw;
+    color: #12A8E8;
+    text-align: left;
+    margin: 0;
+    z-index: 2;
+  }
+
+  /* Preserve hero colors & ™ headroom during Masked Word Reveal */
+  .hero__hl-line > span[data-reveal="heading"],
+  .hero__hl-line > span[data-reveal="heading"] .reveal-word__inner {
+    color: #F2F2F2;
+  }
+
+  .hero__sidepara[data-reveal="heading"],
+  .hero__sidepara[data-reveal="heading"] *,
+  .hero__hl-line--3 .hero__tm {
+    color: #12A8E8;
+  }
+
+  .hero__hl-line--3 .reveal-word:last-child {
+    padding-top: 0.25em;
+    margin-top: -0.25em;
+  }
+}
+
+
+/* ============================================================
+   NAV — Desktop restyle  (≥ 1024 px only)
+   ============================================================ */
+@media (min-width: 1024px) {
+
+  /* Full-width flex row: logo | links | CTA */
+  .nav {
+    justify-content: flex-start;
+    align-items: center;
+    padding: 1.1vw 9.3vw 1.1vw 4.05vw;
+  }
+
+  .nav.is-scrolled {
+    padding: 0.85vw 9.3vw 0.85vw 4.05vw;
+  }
+
+  /* Logo */
+  .nav__logo {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .nav__mark {
+    height: 3.7vw;
+    max-height: none;
+    min-height: 0;
+    width: auto;
+  }
+
+  /* Link group — sits right beside the logo */
+  .nav__links {
+    display: flex;
+    align-items: center;
+    gap: 1.75vw;
+    margin-left: 3.45vw;
+    white-space: nowrap;
+    font-family: 'Trap', sans-serif;
+    font-weight: 400;
+    font-size: 1.08vw;
+    flex-shrink: 0;
+  }
+
+  .nav__links a {
+    position: relative;
+    color: #F2F2F2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.25s ease;
+  }
+
+  /* Tighter gap between Careers and Academy */
+  .nav__links a:last-child {
+    margin-left: -0.6vw;
+  }
+
+  /* Blue thin-line underline on hover */
+  .nav__links a::after {
+    content: '';
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    height: 1px;
+    width: 0;
+    background: #12A8E8;
+    transition: width 0.35s var(--ease);
+  }
+
+  .nav__links a:hover {
+    color: #12A8E8;
+  }
+
+  .nav__links a:hover::after {
+    width: 100%;
+  }
+
+  /* Active section link — cyan */
+  .nav__links a.is-active,
+  .nav__links a[aria-current="page"] {
+    color: #12A8E8;
+  }
+
+  /* Push "Start a project" to the right */
+  .nav__actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding-right: 0;
+  }
+
+  /* "Start a project" — plain text, no box, with blue doodle circle on hover */
+  .nav__cta,
+  .nav__cta.btn,
+  .nav__cta.btn--ghost {
+    all: unset;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+    font-family: 'Trap', sans-serif;
+    font-weight: 400;
+    font-size: 1.03vw;
+    color: #F2F2F2 !important;
+    white-space: nowrap;
+    text-decoration: none;
+    padding: 0;
+    border: none;
+    background: none;
+    z-index: 1;
+  }
+
+  .nav__cta:hover,
+  .nav__cta:hover .circle-hover-text {
+    color: #F2F2F2 !important;
+  }
+
+  /* Blue hand-drawn oval doodle around "Start a project" on hover */
+  .nav__cta .circle-hover-svg {
+    display: block;
+    position: absolute;
+    inset: -0.55em -0.95em;
+    width: calc(100% + 1.9em);
+    height: calc(100% + 1.1em);
+    pointer-events: none;
+    z-index: -1;
+    overflow: visible;
+  }
+
+  .nav__cta .circle-hover-path {
+    stroke: #12A8E8;
+  }
+
+  /* Hide theme toggle on desktop */
+  .theme-toggle {
+    display: none;
+  }
+
+  /* Burger stays hidden on desktop (already hidden in base CSS) */
 }

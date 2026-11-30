@@ -14,8 +14,10 @@
 
   <link rel="icon" type="image/png" href="assets/favicon/favi.png">
 
-  <link rel="stylesheet" href="css/style.css?v=36">
+  <link rel="stylesheet" href="css/style.css?v=57">
   <link rel="stylesheet" href="css/gallery.css">
+  <!-- PARALLAX: delete this line and the file to remove the effect -->
+  <link rel="stylesheet" href="css/hero-parallax.css">
 </head>
 
 <body>
@@ -35,9 +37,12 @@
     <nav class="nav__links" aria-label="Primary">
       <a href="#top">Home</a>
       <a href="#services">Services</a>
-      <a href="#work">Work</a>
+      <a href="#work">Showcase</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
+      <a href="#">Shop</a>
+      <a href="#">Careers</a>
+      <a href="#">Academy</a>
     </nav>
 
     <div class="nav__actions">
@@ -51,12 +56,12 @@
           <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" />
         </svg>
       </button>
-      <a href="#contact" class="btn btn--ghost nav__cta circle-hover-btn">
+      <a href="#contact" class="nav__cta circle-hover-btn">
         <span class="circle-hover-text">Start a project</span>
-        <svg class="circle-hover-svg" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
+        <svg class="circle-hover-svg" viewBox="0 0 220 76" preserveAspectRatio="none" aria-hidden="true">
           <path class="circle-hover-path"
-            d="M 230, 25 C 80, 5 10, 40 20, 75 C 30, 110 160, 115 250, 95 C 290, 85 310, 45 220, 15"
-            stroke="var(--amber)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"
+            d="M 152, 14 C 122, 3 42, 7 15, 29 C -6, 46 18, 68 88, 69 C 165, 70 214, 52 212, 32 C 210, 17 166, 15 114, 19"
+            stroke="#12A8E8" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"
             pathLength="1" />
         </svg>
       </a>
@@ -197,7 +202,23 @@
       <!-- Headline block -->
       <div class="hero__head">
         <p class="hero__eyebrow" data-reveal="eyebrow">Branding &amp; Design Studio</p>
+
+        <!-- Desktop staggered headline (visible ≥1024px only via CSS) -->
+        <div class="hero__hl-wrap" aria-hidden="false">
+          <!-- Cyan side paragraph — absolutely positioned beside line 2 -->
+          <p class="hero__sidepara" data-parallax="para" data-reveal="heading">for brands launching, scaling, or
+            shedding<br>their old skin. Small team. High standards.<br>Zero interest in blending in.</p>
+          <div class="hero__hl-line hero__hl-line--1" data-parallax="line1"><span data-reveal="heading">Make
+              something</span></div>
+          <div class="hero__hl-line hero__hl-line--2" data-parallax="line2"><span
+              data-reveal="heading">interesting</span></div>
+          <div class="hero__hl-line hero__hl-line--3" data-parallax="line3"><span data-reveal="heading">or don't<sup
+                class="hero__tm">™</sup></span></div>
+        </div>
+
+        <!-- Original headline kept for mobile (hidden ≥1024px) -->
         <h1 class="hero__headline" data-reveal="heading">Alone, your good.<br>Together were exceptional.</h1>
+
         <div class="hero__actions">
           <a href="#contact" class="btn btn--ghost hero__cta">Let's collaborate <span class="hero__cta-arrow"
               aria-hidden="true"><svg viewBox="0 0 20 14" width="20" height="14" fill="none" stroke="currentColor"
@@ -897,8 +918,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="js/gallery-data.js"></script>
-  <script src="js/script.js?v=8"></script>
+  <script src="js/script.js?v=13"></script>
   <script src="js/gallery-panel.js"></script>
+  <!-- PARALLAX: delete this line and the file to remove the effect -->
+  <script defer src="js/hero-parallax.js"></script>
 </body>
 
 </html>

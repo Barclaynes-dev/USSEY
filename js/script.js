@@ -1772,11 +1772,9 @@ filterChips.forEach(chip => {
   const rows = document.querySelectorAll('.services__row');
   if (!rows.length) return;
 
-  const BASE_DELAY = 260; // ms before the description words start fading in
-  const WORD_STAGGER = 38; // ms between each description word
+  const BASE_DELAY = 750; // ms before the description words start fading in
+  const WORD_STAGGER = 60; // ms between each description word
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  let activeRow = null;
 
   // Build dual-layer letter spans for each service name (white at rest on right,
   // dark on active at left) + word spans for the description.
@@ -1802,12 +1800,12 @@ filterChips.forEach(chip => {
         activeChar.textContent = ch === ' ' ? '\u00A0' : ch;
 
         if (!prefersReduced.matches) {
-          // Slow gentle start (~70ms), then fast letter-by-letter fade out
-          restChar.style.setProperty('--char-out-delay', `${70 + idx * 26}ms`);
-          restChar.style.setProperty('--char-in-delay', `${80 + idx * 24}ms`);
-          // Dark letters fade in letter-by-letter on the left as white clears
-          activeChar.style.setProperty('--char-active-in-delay', `${180 + idx * 28}ms`);
-          activeChar.style.setProperty('--char-active-out-delay', `${idx * 18}ms`);
+          // 2-second paced intro & 2-second paced outro letter-by-letter push
+          restChar.style.setProperty('--char-out-delay', `${150 + idx * 65}ms`);
+          restChar.style.setProperty('--char-in-delay', `${550 + idx * 65}ms`);
+          // Dark letters fade/push in on left as white clears; reverse smoothly on outro
+          activeChar.style.setProperty('--char-active-in-delay', `${550 + idx * 70}ms`);
+          activeChar.style.setProperty('--char-active-out-delay', `${100 + idx * 55}ms`);
         }
 
         nameEl.appendChild(restChar);
@@ -1841,13 +1839,6 @@ filterChips.forEach(chip => {
   });
 
   function activateRow(row) {
-    if (activeRow === row) return;
-
-    if (activeRow) {
-      deactivateRow(activeRow);
-    }
-
-    activeRow = row;
     row.classList.add('is-active');
     row.setAttribute('aria-expanded', 'true');
   }
@@ -1856,14 +1847,10 @@ filterChips.forEach(chip => {
     if (!row) return;
     row.classList.remove('is-active');
     row.setAttribute('aria-expanded', 'false');
-
-    if (activeRow === row) {
-      activeRow = null;
-    }
   }
 
   rows.forEach(row => {
-    // Pointer / Mouse events
+    // Pointer / Mouse events — 2s intro & 2s outro handled smoothly by CSS
     row.addEventListener('mouseenter', () => {
       activateRow(row);
     });
@@ -1901,6 +1888,7 @@ filterChips.forEach(chip => {
         if (row.classList.contains('is-active')) {
           deactivateRow(row);
         } else {
+          rows.forEach(r => { if (r !== row) deactivateRow(r); });
           activateRow(row);
         }
       }
@@ -1909,8 +1897,74 @@ filterChips.forEach(chip => {
 
   // Tap outside to close on mobile
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.services__row') && activeRow) {
-      deactivateRow(activeRow);
+    if (!e.target.closest('.services__row')) {
+      rows.forEach(r => deactivateRow(r));
     }
   });
+})();
+
+
+/* ============================================================
+   NAV SCROLL-SPY — Highlight active section link in nav
+   ============================================================ */
+(function initNavScrollSpy() {
+  const links = Array.from(document.querySelectorAll('.nav__links a'));
+  if (!links.length) return;
+
+  const sections = links
+    .map(link => {
+      const href = link.getAttribute('href') || '';
+      if (!href.startsWith('#') || href.length < 2) return null;
+      // Map #top to #hero so it doesn't span the entire <main> wrapper
+      const targetId = href === '#top' ? 'hero' : href.slice(1);
+      const el = document.getElementById(targetId);
+      return el ? { link, el } : null;
+    })
+    .filter(Boolean);
+
+  if (!sections.length) return;
+
+  function setActive(activeLink) {
+    links.forEach(link => {
+      const isMatch = link === activeLink;
+      link.classList.toggle('is-active', isMatch);
+      if (isMatch) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function updateActiveLink() {
+    const triggerY = window.innerHeight * 0.4;
+    let current = sections[0];
+
+    // If scrolled to the very bottom, highlight the last section (Contact)
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+      current = sections[sections.length - 1];
+    } else {
+      for (const item of sections) {
+        if (item.el.getBoundingClientRect().top <= triggerY) {
+          current = item;
+        }
+      }
+    }
+
+    setActive(current.link);
+  }
+
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        updateActiveLink();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', updateActiveLink, { passive: true });
+  updateActiveLink();
 })();
