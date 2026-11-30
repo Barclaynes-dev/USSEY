@@ -110,7 +110,7 @@
    USSEY — tokens
 ============================================================ */
 :root {
-  --bg: #1c1c1c;
+  --bg: #242424;
   --bg-alt: #232323;
   --bg-raised: #262626;
   --ink: #f4f2ec;
@@ -1031,11 +1031,7 @@ section.clients,
   align-items: center;
   width: max-content;
   will-change: transform;
-  animation: scrollRight 30s linear infinite;
-}
-
-.marquee--logos .marquee__track:hover {
-  animation-play-state: paused;
+  animation: scrollLeft 30s linear infinite;
 }
 
 .logo-wm {
@@ -2711,8 +2707,9 @@ html[data-theme="light"] .cta h2 u {
 }
 
 .cta__send:hover {
+  background: var(--sky);
   border-color: var(--sky);
-  color: var(--sky);
+  color: #000;
 }
 
 .cta__policy {
@@ -3741,7 +3738,7 @@ html.js-reveal [data-reveal="eyebrow"].is-revealed {
   }
 
   .marquee--logos .marquee__track {
-    animation: scrollRight 22s linear infinite;
+    animation: scrollLeft 22s linear infinite;
     display: flex;
     width: max-content;
   }
@@ -3948,4 +3945,225 @@ html.js-reveal [data-reveal="eyebrow"].is-revealed {
   .mod-card:hover .mod-card__icon svg {
     stroke: currentColor;
   }
+}
+
+
+/* ============================================================
+   HERO — Desktop staggered headline  (≥ 1024 px only)
+   ============================================================ */
+@media (min-width: 1024px) {
+
+  /* ── Hero alignment on desktop ── */
+  .hero {
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 11.5vw 0 4rem 0;
+    justify-content: flex-start;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  /* Widen the hero head to full viewport width */
+  .hero__head {
+    max-width: 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  /* Hide the mobile headline, eyebrow, and CTA button */
+  .hero__headline {
+    display: none;
+  }
+
+  .hero__eyebrow {
+    display: none;
+  }
+
+  .hero__actions {
+    display: none;
+  }
+
+  /* ── Wrapper that holds both side-para and the three lines ── */
+  .hero__hl-wrap {
+    position: relative;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-top: 0;
+  }
+
+  /* ── Each headline line ── */
+  .hero__hl-line {
+    display: block;
+    width: 100%;
+    line-height: 1.22;
+  }
+
+  .hero__hl-line span {
+    display: inline-block;
+    font-family: 'Trap', sans-serif;
+    font-weight: 900;
+    font-size: 7.75vw;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    color: #F2F2F2;
+    white-space: nowrap;
+  }
+
+  /* Stagger: each line indented at exact vw */
+  .hero__hl-line--1 span {
+    margin-left: 23.1vw;
+  }
+
+  .hero__hl-line--2 span {
+    margin-left: 46.6vw;
+  }
+
+  .hero__hl-line--3 span {
+    margin-left: 35.9vw;
+  }
+
+  /* ── ™ mark ── */
+  .hero__tm {
+    font-family: 'Trap', sans-serif;
+    font-weight: 900;
+    font-size: 0.36em;
+    color: #12A8E8;
+    position: relative;
+    top: -1.27em;
+    vertical-align: baseline;
+    margin-left: 1.9vw;
+  }
+
+  /* ── Cyan side paragraph ── */
+  .hero__sidepara {
+    position: absolute;
+    left: 11.6vw;
+    top: 11.4vw;
+    width: max-content;
+    white-space: nowrap;
+    font-family: 'Trap', sans-serif;
+    font-weight: 500;
+    font-size: 1.39vw;
+    line-height: 1.99vw;
+    color: #12A8E8;
+    text-align: left;
+    margin: 0;
+    z-index: 2;
+  }
+}
+
+
+/* ============================================================
+   NAV — Desktop restyle  (≥ 1024 px only)
+   ============================================================ */
+@media (min-width: 1024px) {
+
+  /* Full-width flex row: logo | links | CTA */
+  .nav {
+    justify-content: flex-start;
+    align-items: center;
+    padding: 1.1vw 9.3vw 1.1vw 4.05vw;
+  }
+
+  .nav.is-scrolled {
+    padding: 0.85vw 9.3vw 0.85vw 4.05vw;
+  }
+
+  /* Logo */
+  .nav__logo {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .nav__mark {
+    height: 3.7vw;
+    max-height: none;
+    min-height: 0;
+    width: auto;
+  }
+
+  /* Link group — sits right beside the logo */
+  .nav__links {
+    display: flex;
+    align-items: center;
+    gap: 1.75vw;
+    margin-left: 3.45vw;
+    white-space: nowrap;
+    font-family: 'Trap', sans-serif;
+    font-weight: 400;
+    font-size: 1.08vw;
+    flex-shrink: 0;
+  }
+
+  .nav__links a {
+    color: #F2F2F2;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* Tighter gap between Careers and Academy */
+  .nav__links a:last-child {
+    margin-left: -0.6vw;
+  }
+
+  /* Kill the underline-on-hover from the base style */
+  .nav__links a::after {
+    display: none;
+  }
+
+  .nav__links a:hover {
+    color: #F2F2F2;
+  }
+
+  /* Active "Home" link — cyan */
+  .nav__links a:first-child,
+  .nav__links a:first-child:hover,
+  .nav__links a.is-active,
+  .nav__links a[aria-current="page"] {
+    color: #12A8E8;
+  }
+
+  /* Push "Start a project" to the right */
+  .nav__actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding-right: 0;
+  }
+
+  /* "Start a project" — plain text, no box */
+  .nav__cta,
+  .nav__cta.btn,
+  .nav__cta.btn--ghost {
+    all: unset;
+    cursor: pointer;
+    font-family: 'Trap', sans-serif;
+    font-weight: 400;
+    font-size: 1.03vw;
+    color: #F2F2F2;
+    white-space: nowrap;
+    text-decoration: none;
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  /* Hide the decorative circle-hover SVG on desktop */
+  .nav__cta .circle-hover-svg {
+    display: none;
+  }
+
+  /* Hide theme toggle on desktop */
+  .theme-toggle {
+    display: none;
+  }
+
+  /* Burger stays hidden on desktop (already hidden in base CSS) */
 }
