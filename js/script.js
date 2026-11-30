@@ -1902,3 +1902,69 @@ filterChips.forEach(chip => {
     }
   });
 })();
+
+
+/* ============================================================
+   NAV SCROLL-SPY — Highlight active section link in nav
+   ============================================================ */
+(function initNavScrollSpy() {
+  const links = Array.from(document.querySelectorAll('.nav__links a'));
+  if (!links.length) return;
+
+  const sections = links
+    .map(link => {
+      const href = link.getAttribute('href') || '';
+      if (!href.startsWith('#') || href.length < 2) return null;
+      // Map #top to #hero so it doesn't span the entire <main> wrapper
+      const targetId = href === '#top' ? 'hero' : href.slice(1);
+      const el = document.getElementById(targetId);
+      return el ? { link, el } : null;
+    })
+    .filter(Boolean);
+
+  if (!sections.length) return;
+
+  function setActive(activeLink) {
+    links.forEach(link => {
+      const isMatch = link === activeLink;
+      link.classList.toggle('is-active', isMatch);
+      if (isMatch) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  }
+
+  function updateActiveLink() {
+    const triggerY = window.innerHeight * 0.4;
+    let current = sections[0];
+
+    // If scrolled to the very bottom, highlight the last section (Contact)
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40) {
+      current = sections[sections.length - 1];
+    } else {
+      for (const item of sections) {
+        if (item.el.getBoundingClientRect().top <= triggerY) {
+          current = item;
+        }
+      }
+    }
+
+    setActive(current.link);
+  }
+
+  let ticking = false;
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        updateActiveLink();
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', updateActiveLink, { passive: true });
+  updateActiveLink();
+})();

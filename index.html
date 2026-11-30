@@ -14,8 +14,10 @@
 
   <link rel="icon" type="image/png" href="assets/favicon/favi.png">
 
-  <link rel="stylesheet" href="css/style.css?v=52">
+  <link rel="stylesheet" href="css/style.css?v=54">
   <link rel="stylesheet" href="css/gallery.css">
+  <!-- PARALLAX: delete this line and the file to remove the effect -->
+  <link rel="stylesheet" href="css/hero-parallax.css">
 </head>
 
 <body>
@@ -54,7 +56,15 @@
           <path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" />
         </svg>
       </button>
-      <a href="#contact" class="nav__cta">Start a project</a>
+      <a href="#contact" class="nav__cta circle-hover-btn">
+        <span class="circle-hover-text">Start a project</span>
+        <svg class="circle-hover-svg" viewBox="0 0 220 76" preserveAspectRatio="none" aria-hidden="true">
+          <path class="circle-hover-path"
+            d="M 152, 14 C 122, 3 42, 7 15, 29 C -6, 46 18, 68 88, 69 C 165, 70 214, 52 212, 32 C 210, 17 166, 15 114, 19"
+            stroke="#12A8E8" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+            pathLength="1" />
+        </svg>
+      </a>
       <button class="nav__burger" id="burger" aria-label="Open menu"><span></span><span></span><span></span></button>
     </div>
   </header>
@@ -196,10 +206,10 @@
         <!-- Desktop staggered headline (visible ≥1024px only via CSS) -->
         <div class="hero__hl-wrap" aria-hidden="false">
           <!-- Cyan side paragraph — absolutely positioned beside line 2 -->
-          <p class="hero__sidepara">for brands launching, scaling, or shedding<br>their old skin. Small team. High standards.<br>Zero interest in blending in.</p>
-          <div class="hero__hl-line hero__hl-line--1"><span>Make something</span></div>
-          <div class="hero__hl-line hero__hl-line--2"><span>interesting</span></div>
-          <div class="hero__hl-line hero__hl-line--3"><span>or don't<sup class="hero__tm">™</sup></span></div>
+          <p class="hero__sidepara" data-parallax="para">for brands launching, scaling, or shedding<br>their old skin. Small team. High standards.<br>Zero interest in blending in.</p>
+          <div class="hero__hl-line hero__hl-line--1" data-parallax="line1"><span>Make something</span></div>
+          <div class="hero__hl-line hero__hl-line--2" data-parallax="line2"><span>interesting</span></div>
+          <div class="hero__hl-line hero__hl-line--3" data-parallax="line3"><span>or don't<sup class="hero__tm">™</sup></span></div>
         </div>
 
         <!-- Original headline kept for mobile (hidden ≥1024px) -->
@@ -904,8 +914,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="js/gallery-data.js"></script>
-  <script src="js/script.js?v=12"></script>
+  <script src="js/script.js?v=13"></script>
   <script src="js/gallery-panel.js"></script>
+  <!-- PARALLAX: delete this line and the file to remove the effect -->
+  <script defer src="js/hero-parallax.js"></script>
 </body>
 
 </html>

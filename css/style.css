@@ -4102,9 +4102,11 @@ html.js-reveal [data-reveal="eyebrow"].is-revealed {
   }
 
   .nav__links a {
+    position: relative;
     color: #F2F2F2;
     text-decoration: none;
     white-space: nowrap;
+    transition: color 0.25s ease;
   }
 
   /* Tighter gap between Careers and Academy */
@@ -4112,18 +4114,28 @@ html.js-reveal [data-reveal="eyebrow"].is-revealed {
     margin-left: -0.6vw;
   }
 
-  /* Kill the underline-on-hover from the base style */
+  /* Blue thin-line underline on hover */
   .nav__links a::after {
-    display: none;
+    content: '';
+    display: block;
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    height: 1px;
+    width: 0;
+    background: #12A8E8;
+    transition: width 0.35s var(--ease);
   }
 
   .nav__links a:hover {
-    color: #F2F2F2;
+    color: #12A8E8;
   }
 
-  /* Active "Home" link — cyan */
-  .nav__links a:first-child,
-  .nav__links a:first-child:hover,
+  .nav__links a:hover::after {
+    width: 100%;
+  }
+
+  /* Active section link — cyan */
   .nav__links a.is-active,
   .nav__links a[aria-current="page"] {
     color: #12A8E8;
@@ -4138,26 +4150,46 @@ html.js-reveal [data-reveal="eyebrow"].is-revealed {
     padding-right: 0;
   }
 
-  /* "Start a project" — plain text, no box */
+  /* "Start a project" — plain text, no box, with blue doodle circle on hover */
   .nav__cta,
   .nav__cta.btn,
   .nav__cta.btn--ghost {
     all: unset;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
     cursor: pointer;
     font-family: 'Trap', sans-serif;
     font-weight: 400;
     font-size: 1.03vw;
-    color: #F2F2F2;
+    color: #F2F2F2 !important;
     white-space: nowrap;
     text-decoration: none;
     padding: 0;
     border: none;
     background: none;
+    z-index: 1;
   }
 
-  /* Hide the decorative circle-hover SVG on desktop */
+  .nav__cta:hover,
+  .nav__cta:hover .circle-hover-text {
+    color: #F2F2F2 !important;
+  }
+
+  /* Blue hand-drawn oval doodle around "Start a project" on hover */
   .nav__cta .circle-hover-svg {
-    display: none;
+    display: block;
+    position: absolute;
+    inset: -0.55em -0.95em;
+    width: calc(100% + 1.9em);
+    height: calc(100% + 1.1em);
+    pointer-events: none;
+    z-index: -1;
+    overflow: visible;
+  }
+
+  .nav__cta .circle-hover-path {
+    stroke: #12A8E8;
   }
 
   /* Hide theme toggle on desktop */
