@@ -2670,7 +2670,7 @@ html[data-theme="light"] .cta h2 u {
   background: transparent;
   color: var(--ink);
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
   padding: .8rem 0;
   resize: none;
   transition: border-color .3s;
@@ -4003,7 +4003,7 @@ html.js-reveal [data-reveal="eyebrow"].is-revealed {
     line-height: 1.22;
   }
 
-  .hero__hl-line span {
+  .hero__hl-line > span {
     display: inline-block;
     font-family: 'Trap', sans-serif;
     font-weight: 900;
@@ -4015,15 +4015,15 @@ html.js-reveal [data-reveal="eyebrow"].is-revealed {
   }
 
   /* Stagger: each line indented at exact vw */
-  .hero__hl-line--1 span {
+  .hero__hl-line--1 > span {
     margin-left: 23.1vw;
   }
 
-  .hero__hl-line--2 span {
+  .hero__hl-line--2 > span {
     margin-left: 46.6vw;
   }
 
-  .hero__hl-line--3 span {
+  .hero__hl-line--3 > span {
     margin-left: 35.9vw;
   }
 
@@ -4054,6 +4054,23 @@ html.js-reveal [data-reveal="eyebrow"].is-revealed {
     text-align: left;
     margin: 0;
     z-index: 2;
+  }
+
+  /* Preserve hero colors & ™ headroom during Masked Word Reveal */
+  .hero__hl-line > span[data-reveal="heading"],
+  .hero__hl-line > span[data-reveal="heading"] .reveal-word__inner {
+    color: #F2F2F2;
+  }
+
+  .hero__sidepara[data-reveal="heading"],
+  .hero__sidepara[data-reveal="heading"] *,
+  .hero__hl-line--3 .hero__tm {
+    color: #12A8E8;
+  }
+
+  .hero__hl-line--3 .reveal-word:last-child {
+    padding-top: 0.25em;
+    margin-top: -0.25em;
   }
 }
 
